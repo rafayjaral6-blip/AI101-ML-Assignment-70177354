@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Student Name** | Abdullah Jaral |
+| **Student Name** | Rafay Tariq |
 | **Roll Number** | 70177354 |
 | **Course** | AI-101 Introduction to Artificial Intelligence (Fall 2026) |
 | **Instructor** | Dr. Muhammad Awais, AI Architect |

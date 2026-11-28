@@ -1,6 +1,6 @@
 # AI Use Disclosure
 
-**Student:** Abdullah Jaral | **Roll No:** 70177354  
+**Student:** Rafay Tariq | **Roll No:** 70177354  
 **Repository:** https://github.com/rafayjaral6-blip/AI101-ML-Assignment-70177354
 
 ---
