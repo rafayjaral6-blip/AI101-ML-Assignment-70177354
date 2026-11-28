@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task A1: Breast Cancer Diagnosis from Cell-Nucleus Measurements</title>
+<style>
+  @page {
+    size: A4;
+    margin: 13mm 12mm 13mm 12mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.2pt;
+    line-height: 1.24;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .running-header {
+    font-size: 7pt;
+    color: #444;
+    text-align: center;
+    border-bottom: 0.6pt solid #888;
+    padding-bottom: 2px;
+    margin-bottom: 5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .title-block {
+    text-align: center;
+    margin-bottom: 7px;
+    padding-bottom: 5px;
+    border-bottom: 1pt solid #222;
+  }
+  .title-block h1 {
+    font-size: 13pt;
+    font-weight: bold;
+    margin: 0 0 3px 0;
+    line-height: 1.15;
+  }
+  .meta-line {
+    font-size: 8.3pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .meta-line a { color: #0b5394; text-decoration: none; }
+  .columns {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 9.6pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 6px 0 2.5px 0;
+    border-bottom: 0.5pt solid #bbb;
+    padding-bottom: 1px;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 9pt;
+    font-weight: bold;
+    margin: 4px 0 1.5px 0;
+    break-after: avoid;
+  }
+  p { margin: 0 0 3.5px 0; }
+  ul { margin: 1.5px 0 3.5px 14px; padding: 0; }
+  li { margin-bottom: 1.5px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.7pt;
+    margin: 3px 0 5px 0;
+    break-inside: avoid;
+  }
+  th, td {
+    border-top: 0.6pt solid #444;
+    border-bottom: 0.6pt solid #444;
+    padding: 2px 3px;
+    text-align: left;
+  }
+  th {
+    background-color: #f3f5f7;
+    font-weight: bold;
+    border-top: 1pt solid #111;
+    border-bottom: 0.8pt solid #111;
+  }
+  tr:last-child td { border-bottom: 1pt solid #111; }
+  .num { text-align: right; }
+  .caption {
+    font-size: 7.6pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 2px 0 2px 0;
+    break-after: avoid;
+  }
+  .fig-box {
+    text-align: center;
+    margin: 3px 0 5px 0;
+    break-inside: avoid;
+  }
+  .fig-box img {
+    max-width: 100%;
+    height: auto;
+    border: 0.4pt solid #ddd;
+  }
+  .fig-caption {
+    font-size: 7.5pt;
+    color: #222;
+    margin-top: 2px;
+    text-align: center;
+  }
+  .disclosure {
+    font-size: 8.2pt;
+    background: #f8f9fa;
+    border-left: 2pt solid #444;
+    padding: 3px 6px;
+    margin: 4px 0;
+    break-inside: avoid;
+  }
+  .refs {
+    font-size: 7.7pt;
+    line-height: 1.2;
+  }
+  .refs p { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="running-header">
+  The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence
+</div>
+
+<div class="title-block">
+  <h1>Task A1: Breast Cancer Diagnosis from Cell-Nucleus Measurements</h1>
+  <div class="meta-line"><strong>Abdullah Jaral</strong> &nbsp;|&nbsp; Roll No. <strong>70177354</strong> &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+  <div class="meta-line">Repository: <a href="https://github.com/rafayjaral6-blip/AI101-ML-Assignment-70177354">https://github.com/rafayjaral6-blip/AI101-ML-Assignment-70177354</a></div>
+</div>
+
+<div class="columns">
+  <h2>1. Introduction</h2>
+  <p>Early and accurate diagnosis of breast masses from fine-needle aspirate (FNA) microscopy reduces unnecessary surgical biopsies while preventing missed malignancies. Because a false negative delays life-saving treatment, screening models must prioritise high recall on the malignant class alongside strong overall discrimination. In this task, we compare four supervised classifiers on 30 nuclear morphology features and perform a decision-threshold study. A tuned Logistic Regression pipeline achieved a test ROC-AUC of 0.9960, and lowering its decision threshold from 0.50 to 0.49 raised malignant recall from 0.9286 to 0.9524 at 0.9756 precision.</p>
+
+  <h2>2. Problem Statement</h2>
+  <p>Given a feature vector <em>x</em> &isin; &Ropf;<sup>30</sup> describing digitised cell nuclei from an FNA image, learn a binary classifier <em>f</em> : <em>x</em> &rarr; <em>y</em> &isin; {0, 1}, where <em>y</em> = 1 denotes malignant and <em>y</em> = 0 denotes benign. Success is measured primarily by malignant-class Recall, F1-score, and ROC-AUC. The key domain constraint is asymmetric error cost: missing a malignant tumour (false negative) is clinically far more severe than a false alarm (false positive).</p>
+
+  <h2>3. Dataset Used</h2>
+  <p>We use the Breast Cancer Wisconsin (Diagnostic) dataset from the UCI Machine Learning Repository (ID 17), accessed via <code>scikit-learn</code> [1, 2]. Created by Street, Wolberg, and Mangasarian, the dataset contains 569 FNA samples (212 malignant, 357 benign) with zero missing values. For each of ten real-valued nucleus properties (radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension), the dataset reports the mean, standard error, and worst (largest three-value mean), yielding 30 features. No rows were removed during cleaning; we inverted scikit-learn's default target encoding so that 1 represents malignant.</p>
+
+  <h2>4. Dataset Statistics</h2>
+  <div class="caption">Table 1: Dataset statistics for Breast Cancer Wisconsin (Diagnostic).</div>
+  <table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Samples (after cleaning)</td><td>569 (0 removed)</td></tr>
+    <tr><td>Features (numeric / cat / text)</td><td>30 / 0 / 0</td></tr>
+    <tr><td>Target classes</td><td>2 (Malignant: 212, Benign: 357)</td></tr>
+    <tr><td>Class balance</td><td>37.3% malignant / 62.7% benign</td></tr>
+    <tr><td>Missing values (%)</td><td>0.0%</td></tr>
+    <tr><td>Train / Test split</td><td>455 (80%) / 114 (20%)</td></tr>
+  </table>
+  <div class="fig-box">
+    <img src="../figures/A1_correlation_heatmap.png" alt="Correlation Heatmap">
+    <div class="fig-caption">Figure 1: Correlation heatmap of all 30 features showing strong collinearity (e.g., radius, perimeter, area; |r| &gt; 0.90 in 21 pairs).</div>
+  </div>
+
+  <h2>5. Methodology</h2>
+  <h3>5.1 Learning Setting</h3>
+  <p>We frame the task as supervised binary classification and compare four models: Logistic Regression (linear baseline), RBF-kernel SVM (non-linear margin classifier), Random Forest (bagged tree ensemble), and Gradient Boosting (sequential tree ensemble). Each model is wrapped in a <code>Pipeline</code> with <code>StandardScaler</code> so scaling statistics are computed strictly on training folds.</p>
+
+  <h3>5.2 Data Split Approach</h3>
+  <p>We apply a stratified 80/20 train/test split (455 train, 114 test; fixed seed 42) preserving the ~37% malignant ratio. Hyperparameter tuning and 5-fold stratified cross-validation (CV) are conducted solely on the training split; the test set is evaluated once.</p>
+
+  <h3>5.3 Parameter Settings</h3>
+  <div class="caption">Table 2: Hyperparameter search spaces and selected values (5-fold CV).</div>
+  <table>
+    <tr><th>Model</th><th>Search Space</th><th>Selected</th></tr>
+    <tr><td>Logistic Regression</td><td>C &isin; {0.01, 0.1, 1, 10, 100}</td><td>C = 1</td></tr>
+    <tr><td>SVM (RBF)</td><td>Default C=1.0, gamma='scale'</td><td>C = 1.0, 'scale'</td></tr>
+    <tr><td>Random Forest</td><td>n_estimators=100</td><td>n_estimators=100</td></tr>
+    <tr><td>Gradient Boosting</td><td>lr &isin; {0.05, 0.1}, depth &isin; {2, 3, 4}, n &isin; {100, 200}</td><td>lr=0.1, depth=2, n=200</td></tr>
+  </table>
+
+  <h2>6. Results and Analysis</h2>
+  <h3>6.1 Results</h3>
+  <div class="caption">Table 3: Test-set results (n = 114, malignant = positive). Best in bold.</div>
+  <table>
+    <tr><th>Model</th><th class="num">Acc</th><th class="num">Prec</th><th class="num">Rec</th><th class="num">F1</th><th class="num">AUC</th><th class="num">CV AUC</th></tr>
+    <tr><td>Logistic Reg.</td><td class="num">0.9649</td><td class="num">0.9750</td><td class="num"><strong>0.9286</strong></td><td class="num">0.9512</td><td class="num"><strong>0.9960</strong></td><td class="num"><strong>0.9958&plusmn;0.0047</strong></td></tr>
+    <tr><td>SVM (RBF)</td><td class="num"><strong>0.9737</strong></td><td class="num"><strong>1.0000</strong></td><td class="num"><strong>0.9286</strong></td><td class="num"><strong>0.9630</strong></td><td class="num">0.9947</td><td class="num">0.9949&plusmn;0.0050</td></tr>
+    <tr><td>Random Forest</td><td class="num"><strong>0.9737</strong></td><td class="num"><strong>1.0000</strong></td><td class="num"><strong>0.9286</strong></td><td class="num"><strong>0.9630</strong></td><td class="num">0.9929</td><td class="num">0.9889&plusmn;0.0067</td></tr>
+    <tr><td>Grad. Boosting</td><td class="num">0.9649</td><td class="num"><strong>1.0000</strong></td><td class="num">0.9048</td><td class="num">0.9500</td><td class="num">0.9934</td><td class="num">0.9908&plusmn;0.0054</td></tr>
+  </table>
+  <div class="fig-box">
+    <img src="../figures/A1_roc_curves.png" alt="ROC Curves">
+    <div class="fig-caption">Figure 2: Test-set ROC curves across all four models; Logistic Regression achieves the highest AUC (0.9960).</div>
+  </div>
+
+  <h3>6.2 Analysis</h3>
+  <p><strong>Best Model &amp; Why Accuracy Misleads:</strong> Logistic Regression achieves the highest ROC-AUC (0.9960) and lowest CV variance (&plusmn;0.0047), while SVM and Random Forest tie on F1 (0.9630). Accuracy alone is misleading because a naive majority-class baseline scores 62.7%, and equal-weighted accuracy hides whether errors are benign false alarms or missed cancers.</p>
+  <p><strong>Threshold Study:</strong> Sweeping the probability threshold on Logistic Regression shows that lowering it from 0.50 to <strong>0.49</strong> reduces false negatives, lifting malignant recall from 0.9286 to <strong>0.9524</strong> while maintaining <strong>0.9756</strong> precision (a negligible precision cost for clinical screening).</p>
+  <p><strong>Feature Importance &amp; Collinearity:</strong> Random Forest ranks <code>worst area</code> (0.151), <code>worst concave points</code> (0.126), and <code>worst radius</code> (0.093) highest. Exploratory analysis found 21 feature pairs with |<em>r</em>| &gt; 0.90 (e.g., mean radius vs. perimeter, <em>r</em> = 0.998). Dropping 6 redundant size features (24 remaining) slightly lowered Gradient Boosting ROC-AUC from 0.9934 to 0.9868 while keeping recall at 0.9286, confirming strong redundancy.</p>
+
+  <h2>7. Conclusion</h2>
+  <p>Standardised linear and ensemble models separate malignant from benign nuclei with &gt;0.99 ROC-AUC, and threshold tuning easily achieves &ge;0.95 malignant recall with minimal precision loss. Dropping collinear size features slightly reduces Gradient Boosting AUC, though regularised linear models remain unaffected. Next, we would evaluate probability calibration (Platt scaling) across external hospital cohorts.</p>
+
+  <h2>AI Use Disclosure</h2>
+  <div class="disclosure">
+    I used Antigravity (AI coding assistant) for notebook scaffolding, plotting boilerplate, hyperparameter grid setup, and polishing the wording of this report. The following parts were generated or substantially assisted by AI: <code>A1_notebook.ipynb</code> cell structure and report HTML formatting. I verified this content by executing the entire notebook top-to-bottom in Python and confirming all reported metrics match the saved outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+  </div>
+
+  <h2>References</h2>
+  <div class="refs">
+    <p>[1] W. H. Wolberg, W. N. Street, and O. L. Mangasarian, "Breast Cancer Wisconsin (Diagnostic)," UCI Machine Learning Repository, 1995. https://archive.ics.uci.edu/dataset/17</p>
+    <p>[2] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," <em>JMLR</em>, vol. 12, pp. 2825&ndash;2830, 2011.</p>
+  </div>
+</div>
+</body>
+</html>
