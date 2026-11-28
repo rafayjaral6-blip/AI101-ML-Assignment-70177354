@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task B3: Predicting Star Ratings of E-Commerce Clothing Reviews</title>
+<style>
+  @page {
+    size: A4;
+    margin: 12mm 11.5mm 12mm 11.5mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9pt;
+    line-height: 1.22;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .running-header {
+    font-size: 7pt;
+    color: #444;
+    text-align: center;
+    border-bottom: 0.6pt solid #888;
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .title-block {
+    text-align: center;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1pt solid #222;
+  }
+  .title-block h1 {
+    font-size: 12.6pt;
+    font-weight: bold;
+    margin: 0 0 2px 0;
+    line-height: 1.15;
+  }
+  .meta-line {
+    font-size: 8.2pt;
+    color: #222;
+    margin: 1px 0;
+  }
+  .meta-line a { color: #0b5394; text-decoration: none; }
+  .columns {
+    column-count: 2;
+    column-gap: 5.5mm;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 9.4pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 5px 0 2px 0;
+    border-bottom: 0.5pt solid #bbb;
+    padding-bottom: 1px;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 8.8pt;
+    font-weight: bold;
+    margin: 3.5px 0 1.5px 0;
+    break-after: avoid;
+  }
+  p { margin: 0 0 3px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    margin: 2.5px 0 4px 0;
+    break-inside: avoid;
+  }
+  th, td {
+    border-top: 0.6pt solid #444;
+    border-bottom: 0.6pt solid #444;
+    padding: 1.8px 2.5px;
+    text-align: left;
+  }
+  th {
+    background-color: #f3f5f7;
+    font-weight: bold;
+    border-top: 1pt solid #111;
+    border-bottom: 0.8pt solid #111;
+  }
+  tr:last-child td { border-bottom: 1pt solid #111; }
+  .num { text-align: right; }
+  .caption {
+    font-size: 7.5pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 2px 0 1.5px 0;
+    break-after: avoid;
+  }
+  .fig-box {
+    text-align: center;
+    margin: 2.5px 0 4px 0;
+    break-inside: avoid;
+  }
+  .fig-box img {
+    max-width: 100%;
+    height: auto;
+    border: 0.4pt solid #ddd;
+  }
+  .fig-caption {
+    font-size: 7.4pt;
+    color: #222;
+    margin-top: 1.5px;
+    text-align: center;
+  }
+  .disclosure {
+    font-size: 8pt;
+    background: #f8f9fa;
+    border-left: 2pt solid #444;
+    padding: 2.5px 5px;
+    margin: 3px 0;
+    break-inside: avoid;
+  }
+  .refs {
+    font-size: 7.5pt;
+    line-height: 1.18;
+  }
+  .refs p { margin-bottom: 1.5px; }
+</style>
+</head>
+<body>
+<div class="running-header">
+  The University of Lahore &bull; Department of Intelligent Systems &bull; AI-101 Introduction to Artificial Intelligence
+</div>
+
+<div class="title-block">
+  <h1>Task B3: Predicting Star Ratings of E-Commerce Clothing Reviews</h1>
+  <div class="meta-line"><strong>Abdullah Jaral</strong> &nbsp;|&nbsp; Roll No. <strong>70177354</strong> &nbsp;|&nbsp; Instructor: Dr. Muhammad Awais, AI Architect</div>
+  <div class="meta-line">Repository: <a href="https://github.com/rafayjaral6-blip/AI101-ML-Assignment-70177354">https://github.com/rafayjaral6-blip/AI101-ML-Assignment-70177354</a></div>
+</div>
+
+<div class="columns">
+  <h2>1. Introduction</h2>
+  <p>Automated star-rating prediction from customer feedback helps e-commerce platforms flag dissatisfied buyers, monitor product quality, and calibrate sentiment tools when explicit scores are absent. Unlike pure text benchmarks, real retail logs combine free-text reviews with customer demographics and product hierarchies. On the Women's E-Commerce Clothing Reviews dataset, balanced Logistic Regression with TF-IDF uni-/bi-grams reached a test Macro-F1 of 0.4740 across 5 skewed star classes (0.4557 ordinal MAE), rising to 0.6491 Macro-F1 (81.54% accuracy) when reframed into 3 sentiment classes.</p>
+
+  <h2>2. Problem Statement</h2>
+  <p>Given a multimodal record <em>x</em> = (<em>x</em><sub>struct</sub>, <em>x</em><sub>text</sub>) combining numeric/categorical metadata with a merged title and review text, learn a 5-class ordinal classifier <em>f</em> : <em>x</em> &rarr; <em>y</em> &isin; {1, 2, 3, 4, 5}. Primary success is measured by Macro-F1 to prevent the 55.4% 5-star majority class from masking poor minority-class recall, alongside Weighted-F1, Accuracy, and ordinal MAE (|<em>&#375;</em> &minus; <em>y</em>|). Critically, <code>Recommended IND</code> must be excluded because customers submit it simultaneously with the rating, causing target leakage.</p>
+
+  <h2>3. Dataset Used</h2>
+  <p>We use the Women's E-Commerce Clothing Reviews dataset originally published on Kaggle (<code>nicapotato</code>) and accessed via Hugging Face (<code>chibifire/kaggle-womens-ecom-clothing-reviews</code>) [1]. The raw table contains 23,486 reviews across 11 columns: numeric <code>Age</code> and <code>Positive Feedback Count</code>, categorical <code>Division Name</code>, <code>Department Name</code>, <code>Class Name</code>, text <code>Title</code> and <code>Review Text</code>, and target <code>Rating</code> (1&ndash;5). Cleaning dropped 845 rows with empty <code>Review Text</code> (leaving 22,641 rows), merged <code>Title</code> into <code>full_text</code>, and removed <code>Recommended IND</code> to prevent leakage.</p>
+
+  <h2>4. Dataset Statistics</h2>
+  <div class="caption">Table 1: Dataset statistics after cleaning (22,641 reviews).</div>
+  <table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Samples (after cleaning)</td><td>22,641 (845 empty removed)</td></tr>
+    <tr><td>Features (num / cat / TF-IDF)</td><td>3 / 3 (35 OHE+num) / 20,000</td></tr>
+    <tr><td>Target classes (1..5 stars)</td><td>821 / 1,549 / 2,823 / 4,908 / 12,540</td></tr>
+    <tr><td>Class 5 share / Missing cat</td><td>55.4% (heavily skewed) / 14 rows</td></tr>
+    <tr><td>Train / Val / Test split</td><td>15,848 / 3,396 / 3,397 (70/15/15)</td></tr>
+  </table>
+  <div class="fig-box">
+    <img src="../figures/B3_eda.png" alt="B3 EDA">
+    <div class="fig-caption">Figure 1: EDA showing heavy skew toward 5-star ratings, review word counts per rating, customer age, and mean rating by department.</div>
+  </div>
+
+  <h2>5. Methodology</h2>
+  <h3>5.1 Learning Setting</h3>
+  <p>We compare three classifiers&mdash;Multinomial Logistic Regression, Linear SVM (<code>LinearSVC</code>), and Random Forest&mdash;under three feature ablations: (i) Structured Only (<code>Age</code>, <code>log(1 + Positive Feedback Count)</code>, word count, and one-hot product categories), (ii) Text Only (20,000-feature TF-IDF with 1&ndash;2-grams and sublinear TF), and (iii) Combined. All imputers, <code>StandardScaler</code>, <code>OneHotEncoder</code>, and <code>TfidfVectorizer</code> are fitted strictly on the training split.</p>
+
+  <h3>5.2 Data Split Approach</h3>
+  <p>We use a stratified 70/15/15 train/validation/test split (seed 42). Validation Macro-F1 guides model/ablation comparison, while the test set is evaluated once.</p>
+
+  <h3>5.3 Parameter Settings</h3>
+  <div class="caption">Table 2: Model configurations and class-weighting settings.</div>
+  <table>
+    <tr><th>Model</th><th>Settings</th><th>Class Weight</th></tr>
+    <tr><td>Logistic Regression</td><td>C=1.0, max_iter=1000</td><td>None vs. balanced</td></tr>
+    <tr><td>Linear SVM</td><td>C=1.0, max_iter=2000</td><td>None vs. balanced</td></tr>
+    <tr><td>Random Forest</td><td>n_estimators=100, seed=42</td><td>balanced</td></tr>
+  </table>
+
+  <h2>6. Results and Analysis</h2>
+  <h3>6.1 Results</h3>
+  <div class="caption">Table 3: Test-set ablation results (n = 3,397). Best per column in bold.</div>
+  <table>
+    <tr><th>Features</th><th>Model</th><th class="num">Acc</th><th class="num">Macro-F1</th><th class="num">W-F1</th><th class="num">MAE</th></tr>
+    <tr><td>Struct. Only</td><td>Logistic Reg.</td><td class="num">0.2744</td><td class="num">0.2035</td><td class="num">0.3140</td><td class="num">1.499</td></tr>
+    <tr><td>Struct. Only</td><td>Linear SVM</td><td class="num">0.5046</td><td class="num">0.1930</td><td class="num">0.4212</td><td class="num">0.888</td></tr>
+    <tr><td>Struct. Only</td><td>Random Forest</td><td class="num">0.3226</td><td class="num">0.2007</td><td class="num">0.3472</td><td class="num">1.226</td></tr>
+    <tr><td>Text Only</td><td>Logistic Reg.</td><td class="num">0.6267</td><td class="num"><strong>0.4740</strong></td><td class="num"><strong>0.6375</strong></td><td class="num">0.456</td></tr>
+    <tr><td>Text Only</td><td>Linear SVM</td><td class="num">0.6353</td><td class="num">0.4497</td><td class="num">0.6315</td><td class="num">0.455</td></tr>
+    <tr><td>Text Only</td><td>Random Forest</td><td class="num">0.6235</td><td class="num">0.3952</td><td class="num">0.5966</td><td class="num">0.497</td></tr>
+    <tr><td>Combined</td><td>Logistic Reg.</td><td class="num">0.6261</td><td class="num">0.4719</td><td class="num">0.6371</td><td class="num">0.458</td></tr>
+    <tr><td>Combined</td><td>Linear SVM</td><td class="num"><strong>0.6400</strong></td><td class="num">0.4535</td><td class="num">0.6355</td><td class="num"><strong>0.450</strong></td></tr>
+    <tr><td>Combined</td><td>Random Forest</td><td class="num">0.6167</td><td class="num">0.3768</td><td class="num">0.5918</td><td class="num">0.502</td></tr>
+  </table>
+  <div class="fig-box">
+    <img src="../figures/B3_results.png" alt="B3 Results">
+    <div class="fig-caption">Figure 2: Confusion matrix of balanced Logistic Regression (left) and ablation Macro-F1 across feature sets (right).</div>
+  </div>
+
+  <h3>6.2 Analysis</h3>
+  <p><strong>Ablation &amp; Class Weighting:</strong> Structured metadata alone yields ~0.20 Macro-F1, whereas TF-IDF text jumps to 0.4740. Adding structured features to text slightly helps Linear SVM (0.4497&rarr;0.4535 Macro-F1; lowest MAE 0.450) but leaves Logistic Regression essentially unchanged (0.4740 vs. 0.4719), showing text carries nearly all sentiment signal. Using <code>class_weight='balanced'</code> on Combined features boosts Logistic Regression Macro-F1 from 0.4113 to 0.4719 (+0.0606) at a modest accuracy trade-off (0.6556&rarr;0.6261).</p>
+  <p><strong>Confusion &amp; Error Analysis:</strong> The confusion matrix shows most errors occur between adjacent stars (4 vs. 5 and 2 vs. 3). Three inspected misclassifications (e.g., praising a dress as a "work of art" yet predicted 4 instead of 5, or noting a "gorgeous fabric, but fit is loose" predicted 5 instead of 4) reflect subjective threshold ambiguity in human ratings rather than model failure.</p>
+  <p><strong>3-Class Re-framing:</strong> Merging ratings into negative (1&ndash;2), neutral (3), and positive (4&ndash;5) raises Logistic Regression Macro-F1 to <strong>0.6491</strong> and accuracy to <strong>0.8154</strong>, which is far more actionable for business triage.</p>
+
+  <h2>7. Conclusion</h2>
+  <p>Balanced linear models on TF-IDF review text substantially outperform structured metadata and tree ensembles on 5-star rating prediction, while excluding <code>Recommended IND</code> prevents target leakage. Adjacent-class ambiguity limits 5-class Macro-F1 to 0.4740, whereas 3-class sentiment framing achieves 0.6491 Macro-F1. Next, fine-tuning a compact transformer (e.g., DistilBERT) with ordinal loss could better capture subtle hedging phrases.</p>
+
+  <h2>AI Use Disclosure</h2>
+  <div class="disclosure">
+    I used Antigravity (AI coding assistant) for <code>ColumnTransformer</code>/<code>TfidfVectorizer</code> pipeline scaffolding, ablation loop structure, and report formatting. I verified this content by executing <code>B3_notebook.ipynb</code> top-to-bottom, checking leakage exclusion (<code>Recommended IND</code> removed), and confirming every reported number matches the saved outputs. All experiments and analysis were produced and checked by me.
+  </div>
+
+  <h2>References</h2>
+  <div class="refs">
+    <p>[1] Nicapotato, "Women's E-Commerce Clothing Reviews," Kaggle / Hugging Face Mirror, 2018. https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews</p>
+    <p>[2] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," <em>JMLR</em>, vol. 12, pp. 2825&ndash;2830, 2011.</p>
+  </div>
+</div>
+</body>
+</html>
