@@ -1,0 +1,17 @@
+data/
+*.csv
+*.parquet
+*.zip
+*.pt
+*.pth
+*.h5
+*.pkl
+*.bin
+*.safetensors
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
